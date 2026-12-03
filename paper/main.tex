@@ -12,8 +12,8 @@
 \author{\IEEEauthorblockN{Phathutshedzo Mamagau, Olerato Phafane,
 Siyabonga Ndhlovu, Rendani Anele Ramaphosa}
 \IEEEauthorblockA{Team 3NCRYP+3D\\
+University of Mpumalanga\\
 CHPC/NICIS Student Cluster Competition 2026 (SCC26)\\
-% TODO: confirm institutional affiliation with the programme (Nyameko)
 South Africa}}
 % TODO: add mentor as co-author/acknowledgement once the name is confirmed.
 
@@ -291,6 +291,40 @@ then regenerate to include it with no change to the surrounding text.
   application-layer signatures, escalation and single-source correlation).}
   \label{fig:week5-timeline-http}
 \end{figure}
+
+\subsection{Bounded-Agent Incident Explanation}
+The fourth contribution is an agent control plane (ACP) whose language-model worker
+explains a platform condition from retained evidence while holding no broad
+credentials. We exercised the full path end-to-end: a browser request to the student
+platform's \texttt{/crypty/} endpoint, a server-side signed task into the ACP API, a
+PostgreSQL task/run/event ledger, the singleton Hermes worker, a fixed diagnostic that
+queries Prometheus (\texttt{quantum-platform-pod-readiness}), and the worker's call
+through LiteLLM to the \texttt{llama.cpp} backend serving
+\texttt{qwen2.5-0.5b-instruct}. Two runs completed in 16\,s and 18\,s from task
+acceptance to a persisted summary, and the ordering gate held by construction: the
+diagnostic's evidence (three pod-readiness series) was written to the ledger before the
+worker was permitted to generate its explanation, and the LiteLLM chat completion
+returned HTTP~200 within a 993-token budget of the 4\,K context with no truncation.
+
+The worker's bounded authority was verified independently against the running pod. Its
+service account mounts no token (\texttt{automountServiceAccountToken=false}, and
+\texttt{/var/run/secrets/kubernetes.io} is absent); RBAC denies reading secrets,
+listing or creating pods and reading nodes; and the image carries no cluster or cloud
+tooling (\texttt{kubectl}, \texttt{aws}, \texttt{gcloud}, \texttt{az},
+\texttt{openstack}, \texttt{curl}, \texttt{wget}, \texttt{nc} and \texttt{ssh} are all
+absent). The only credentials present are a row-level-security database role and the
+single approved model-endpoint key. The explanation is therefore grounded strictly in
+evidence a fixed diagnostic already retained, not in open access to the cluster.
+
+We report the quality limitation honestly. The 0.5B stand-in model stays on topic and
+reads the readiness counts, but in one run it contradicted its own evidence (asserting
+that ``3 out of 3 pods are not ready'' against three \emph{ready} series) and invented
+an entity absent from the data. This is precisely why the output is treated as a
+human-reviewed aid --- the interface labels it ``check it against the evidence'' --- and
+why the retained evidence, not the generated prose, is the system of record. The larger
+approved model on the externally allocated GPU backend is expected to reduce these
+artifacts; crucially, the bounding and provenance guarantees are independent of model
+size.
 
 \section{Discussion and Limitations}
 % Explain why results behaved as observed; relate to architecture/resource constraints;
