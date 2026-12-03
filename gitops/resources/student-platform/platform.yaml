@@ -25,7 +25,7 @@ spec:
       containers:
         - name: platform
           # Immutable CI tag + digest (week3 §11), from platform-image run 41403471681 (commit 00ccb01, #98 Crypty).
-          image: ghcr.io/saxs-14/scc26-student-platform:sha-00ccb01cc7f6@sha256:7c936d7ad7fe3c9e45f02f8c42e04ee3f94dba7ad0fc30355eb5c9d72dea35dd
+          image: ghcr.io/saxs-14/scc26-student-platform:sha-031bfb5b243e@sha256:3565c565a6d3d4713225b3403057666ee48fd2537df44726fecc001c5f9db015
           ports:
             - containerPort: 8080
               name: http
