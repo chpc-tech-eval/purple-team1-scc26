@@ -160,6 +160,19 @@ def tables(metrics, out):
     tex += [" & ".join(esc(c) for c in r) + r" \\" for r in rows]
     tex += [r"\bottomrule", r"\end{tabular}"]
     (out / "metrics.tex").write_text("\n".join(tex) + "\n", encoding="utf-8")
+    # Curated subset for the poster (fewer columns so it reads at poster size); the
+    # same generated numbers, never hand-entered. Run label derived from the run id.
+    phead = ["Run", "T_detect", "T_identify", "Detections", "FP", "FN", "Gaps"]
+    prows = [[f"{i + 1} ({m['run_id'].split('-phase1-')[-1]})",
+              fmt(m["T_detect_s"]), fmt(m["T_identify_s"]),
+              str(m["detections"]), str(m["false_positives"]),
+              str(m["false_negatives"]), str(m["evidence_gaps"])]
+             for i, m in enumerate(metrics)]
+    ptex = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
+            " & ".join(esc(h) for h in phead) + r" \\", r"\midrule"]
+    ptex += [" & ".join(esc(c) for c in r) + r" \\" for r in prows]
+    ptex += [r"\bottomrule", r"\end{tabular}"]
+    (out / "metrics-poster.tex").write_text("\n".join(ptex) + "\n", encoding="utf-8")
 
 
 def main(argv=None):

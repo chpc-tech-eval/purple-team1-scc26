@@ -1,263 +1,502 @@
-%% SCC26 Purple Team 1 - technical poster.
-%% Landscape A0 (closest standard to the 48x36in Canva design) three-column
-%% layout replicating poster/README.md storyboard + the team Canva design:
-%%   title + research question banner (authors/affiliations row with logos),
-%%   Introduction | Methodology | Results columns, full-width acknowledgements.
-%% Build on Overleaf or a full TeX Live:  pdflatex main.tex  (tikzposter in texlive-full).
-%% Figures reuse ../paper/figures/ ; Week-5 ones regenerate via project/tools/w5paper.sh,
-%% the architecture one from ../paper/figures/architecture.mmd.
-%% NO real addresses: logical and Terraform-variable names only (instructor rule).
-\documentclass[25pt, a0paper, landscape, margin=0mm, innermargin=14mm,
-  blockverticalspace=10mm, colspace=14mm, subcolspace=8mm]{tikzposter}
+%% SCC26 Purple Team 1 (3NCRYP+3D) - technical poster, final.
+%% A0 portrait, 3 columns, follows poster/README.md storyboard (>=40% visual, address-free).
+%% Build: Overleaf (set main document to poster/main.tex) or a full TeX Live:
+%%     cd poster && pdflatex main.tex
+%% Result figures are NOT hand-made: they are read from ../paper/figures/week5/, which
+%% project/tools/w5paper.sh regenerates from the committed project/runs/<run-id>/ folders.
+%% The architecture figure is drawn natively in TikZ below from paper/figures/architecture.mmd
+%% (same logical names), so the poster builds with no mermaid step.
+%% NO real addresses anywhere: logical and Terraform-variable names only (instructor rule).
+\documentclass[25pt, a0paper, portrait, margin=0mm, innermargin=16mm,
+  blockverticalspace=8mm, colspace=13mm, subcolspace=8mm]{tikzposter}
 
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}          % scalable fonts so the large title renders at full size
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{colortbl}
-\usepackage{amsmath}
-\usepackage{tikz}
-\usetikzlibrary{shapes.symbols}  % chevron (signal) badges for the numbered method
-%% QR to the public repo; guarded so the poster still builds if qrcode.sty is absent.
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc,calc,fit,shadows}
+%% small pictograms used inside the architecture nodes
+\tikzset{
+  pics/server/.style={code={
+    \foreach \i in {0,1,2} {
+      \draw[fill=tint, draw=navy, line width=0.35mm, rounded corners=0.6mm]
+        (-0.5,{0.5-\i*0.36}) rectangle (0.5,{0.2-\i*0.36});
+      \fill[green!55!black] (-0.33,{0.35-\i*0.36}) circle (0.55mm);
+      \fill[blue] (-0.2,{0.35-\i*0.36}) circle (0.55mm);
+      \draw[navy, line width=0.3mm] (0.02,{0.35-\i*0.36}) -- (0.36,{0.35-\i*0.36});
+    }}},
+  pics/laptop/.style={code={
+    \draw[fill=tint, draw=navy, line width=0.4mm, rounded corners=0.6mm] (-0.55,-0.15) rectangle (0.55,0.55);
+    \fill[blue!70] (-0.43,-0.04) rectangle (0.43,0.44);
+    \draw[fill=navy, draw=navy, line width=0.4mm, rounded corners=0.4mm] (-0.75,-0.32) -- (0.75,-0.32) -- (0.6,-0.17) -- (-0.6,-0.17) -- cycle;}},
+  pics/gpu/.style={code={
+    \foreach \t in {-0.36,-0.12,0.12,0.36} {
+      \draw[amber!80!black, line width=0.6mm] (\t,0.5) -- (\t,0.62) (\t,-0.5) -- (\t,-0.62)
+        (0.5,\t) -- (0.62,\t) (-0.5,\t) -- (-0.62,\t);}
+    \draw[fill=amber!20, draw=amber!80!black, line width=0.5mm, rounded corners=0.8mm] (-0.5,-0.5) rectangle (0.5,0.5);
+    \draw[fill=amber!70, draw=none, rounded corners=0.4mm] (-0.24,-0.24) rectangle (0.24,0.24);}},
+  pics/shield/.style={code={
+    \draw[fill=blue, draw=cyan, line width=0.5mm] (0,0.62) -- (0.5,0.42) -- (0.5,0.0)
+      .. controls (0.5,-0.35) and (0.2,-0.55) .. (0,-0.66)
+      .. controls (-0.2,-0.55) and (-0.5,-0.35) .. (-0.5,0.0) -- (-0.5,0.42) -- cycle;
+    \draw[white, line width=0.7mm, line cap=round, line join=round] (-0.22,0.0) -- (-0.05,-0.18) -- (0.25,0.2);}},
+}
 \IfFileExists{qrcode.sty}{\usepackage{qrcode}}{}
-\graphicspath{{assets/}{../paper/figures/}{../paper/figures/week5/}{../evidence/week1/diagrams/}}
+\graphicspath{{assets/}{../paper/figures/}}
 
-%% ---- 3ncryp+3d team identity ("encrypted": dark navy + gold + cyan) ----
-\definecolor{n3navy}{HTML}{0A0E1A}
-\definecolor{n3panel}{HTML}{121B30}
-\definecolor{n3gold}{HTML}{F5B301}
-\definecolor{n3cyan}{HTML}{2DD4BF}
-\definecolor{n3ink}{HTML}{E8EDF5}
-\definecolor{n3muted}{HTML}{9FB0C7}
+%% ------------------------------------------------------------------ colours
+\definecolor{ink}{HTML}{13294B}      % body text
+\definecolor{navy}{HTML}{0B2A5C}     % block titles
+\definecolor{deep}{HTML}{061A3A}     % title band / footer
+\definecolor{blue}{HTML}{1E6BFF}     % accent
+\definecolor{cyan}{HTML}{3FD8F7}     % accent on dark
+\definecolor{amber}{HTML}{E8920C}    % "gap / caution" accent
+\definecolor{paper}{HTML}{EEF3FA}    % poster background
+\definecolor{tint}{HTML}{DCE8FA}     % light panels
+\definecolor{trace}{HTML}{D3E0F3}    % circuit traces in background
+\definecolor{muted}{HTML}{3D5A85}    % captions
 
-\definebackgroundstyle{n3bg}{%
-  \fill[color=n3navy] (bottomleft) rectangle (topright);
+\definecolorstyle{SCC}{
+  \definecolor{colorOne}{named}{navy}
+  \definecolor{colorTwo}{named}{blue}
+  \definecolor{colorThree}{named}{paper}
+}{
+  \colorlet{backgroundcolor}{paper}
+  \colorlet{framecolor}{navy}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{deep}
+  \colorlet{blocktitlebgcolor}{navy}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{ink}
+  \colorlet{innerblocktitlebgcolor}{blue}
+  \colorlet{innerblocktitlefgcolor}{white}
+  \colorlet{innerblockbodybgcolor}{tint}
+  \colorlet{innerblockbodyfgcolor}{ink}
+  \colorlet{notefgcolor}{ink}
+  \colorlet{notebgcolor}{tint}
+  \colorlet{noteframecolor}{blue}
 }
+\usecolorstyle{SCC}
 
-\definecolorstyle{n3style}{}{%
-  \colorlet{backgroundcolor}{n3navy}%
-  \colorlet{framecolor}{n3cyan}%
-  \colorlet{titlefgcolor}{n3ink}%
-  \colorlet{titlebgcolor}{n3navy}%
-  \colorlet{blocktitlebgcolor}{n3navy}%
-  \colorlet{blocktitlefgcolor}{n3gold}%
-  \colorlet{blockbodybgcolor}{n3panel}%
-  \colorlet{blockbodyfgcolor}{n3ink}%
-  \colorlet{innerblocktitlebgcolor}{n3cyan}%
-  \colorlet{innerblocktitlefgcolor}{n3navy}%
-  \colorlet{innerblockbodybgcolor}{n3panel}%
-  \colorlet{innerblockbodyfgcolor}{n3ink}%
-  \colorlet{notefgcolor}{n3ink}%
-  \colorlet{notebgcolor}{n3panel}%
-  \colorlet{notefrcolor}{n3gold}%
+%% ------------------------------------------------------------------ background: faint circuit board
+\definebackgroundstyle{SCCback}{
+  \shade[top color=white, bottom color=paper, middle color=paper!60!white] (bottomleft) rectangle (topright);
+  \fill[tint, opacity=.55] (-48cm,-40cm) circle (26cm);
+  \fill[blue!12, opacity=.5] (50cm,8cm) circle (22cm);
+  \fill[cyan!18, opacity=.45] (44cm,-58cm) circle (18cm);
+  \fill[tint, opacity=.6] (-10cm,-66cm) circle (14cm);
+  \foreach \i in {0,...,11} \foreach \j in {0,...,7}
+    \fill[blue!25] (-40cm+\i*1.4cm, 30cm-\j*1.4cm) circle (1.6mm);
+  \foreach \i in {0,...,11} \foreach \j in {0,...,7}
+    \fill[blue!25] (24cm+\i*1.4cm, -42cm-\j*1.4cm) circle (1.6mm);
+  \begin{scope}[line width=2.2mm, draw=trace, line cap=round]
+    \foreach \x in {-36,-12,12,36} {
+      \draw (\x cm,-60cm) -- ++(0,9) -- ++(3,3) -- ++(0,7) -- ++(-3,3) -- ++(0,6);
+      \draw (\x cm+5cm,-60cm) -- ++(0,5) -- ++(-2,2) -- ++(0,4);
+      \fill[trace] (\x cm,-32cm) circle (7mm);
+      \fill[trace] (\x cm+3cm,-48cm) circle (7mm);
+      \fill[trace] (\x cm+3cm,-51cm) circle (7mm);
+    }
+  \end{scope}
 }
+\usebackgroundstyle{SCCback}
 
-\usetheme{Default}
-\usecolorstyle{n3style}
-\usebackgroundstyle{n3bg}
-\useblockstyle{Default}
-\arrayrulecolor{n3cyan}
-
-%% Compact itemize for poster bullets.
-\setlength{\parindent}{0pt}
-
-%% Numbered chevron method step: \mstep{01}{text} -> cyan arrow badge + text.
-\newcommand{\mstep}[2]{%
-  \vspace{4pt}\par\noindent
-  \begin{minipage}[c]{0.15\linewidth}%
-    \centering
-    \begin{tikzpicture}
-      \node[signal, signal to=east, signal pointer angle=120,
-            fill=n3cyan, text=n3navy, font=\bfseries\LARGE,
-            minimum width=3.0cm, minimum height=2.0cm, inner sep=1pt]{#1};
-    \end{tikzpicture}%
-  \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.82\linewidth}%
-    \color{n3ink}#2
-  \end{minipage}\par\vspace{2pt}
+%% ------------------------------------------------------------------ title band
+\definetitlestyle{SCCtitle}{
+  width=\paperwidth, roundedcorners=0, linewidth=0pt, innersep=11mm,
+  titletotopverticalspace=0mm, titletoblockverticalspace=9mm
+}{
+  \shade[left color=deep, right color=deep!55!blue, middle color=deep!85!blue]
+    (\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
+  \begin{scope}
+    \clip (\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
+    \fill[cyan, opacity=.10] (\titleposright-6cm,\titlepostop+2cm) circle (16cm);
+    \fill[blue, opacity=.22] (\titleposright-2cm,\titlepostop-4cm) circle (9cm);
+    \fill[blue, opacity=.18] (\titleposleft+4cm,\titleposbottom+1cm) circle (11cm);
+    \fill[cyan, opacity=.08] (\titleposleft+16cm,\titlepostop+3cm) circle (7cm);
+  \end{scope}
+  % network graph across the band (clipped to the band)
+  \begin{scope}
+  \clip (\titleposleft,\titleposbottom) rectangle (\titleposright,\titlepostop);
+  \begin{scope}[draw=blue!70!deep, line width=1.2mm, opacity=.55]
+    \draw (\titleposleft+22cm,\titlepostop-2cm) -- ++(9,-8) -- ++(10,6) -- ++(9,-7) -- ++(10,8) -- ++(9,-6) -- ++(8,5);
+    \draw (\titleposleft+31cm,\titlepostop-10cm) -- ++(11,-4) -- ++(17,3) -- ++(9,-2);
+  \end{scope}
+  \foreach \dx/\dy in {22/-2,31/-10,41/-4,50/-11,60/-3,69/-9,77/-4,42/-14,59/-11,68/-13} {
+    \fill[cyan, opacity=.7] (\titleposleft+\dx cm,\titlepostop+\dy cm) circle (5mm);
+  }
+  \end{scope}
+  % curved wave at the bottom of the band
+  \fill[blue] (\titleposleft,\titleposbottom) -- (\titleposleft,\titleposbottom+0.9cm)
+    .. controls (\titleposleft+25cm,\titleposbottom+2.3cm) and (\titleposleft+50cm,\titleposbottom-0.5cm)
+    .. (\titleposright,\titleposbottom+1.1cm) -- (\titleposright,\titleposbottom) -- cycle;
+  \draw[cyan, line width=2mm] (\titleposleft,\titleposbottom+1.5cm)
+    .. controls (\titleposleft+25cm,\titleposbottom+2.9cm) and (\titleposleft+50cm,\titleposbottom+0.1cm)
+    .. (\titleposright,\titleposbottom+1.7cm);
 }
+\usetitlestyle{SCCtitle}
 
-%% Plain title/author/institute kept for PDF metadata; the visible banner is \settitle.
-\title{Evidence-Driven Security Observability in an OpenStack--Kubernetes Student Cyber Range}
-\author{Phathutshedzo Mamagau, Olerato Phafane, Siyabonga Ndhlovu, Rendani Anele Ramaphosa}
-\institute{Team 3NCRYP+3D, University of Mpumalanga, CHPC/NICIS SCC26}
-
-%% Banner matches the Canva: big headline + research question, then an
-%% Authors / Affiliations row flanked by the team wordmark (left) and NICIS+UMP (right).
 \settitle{%
-  \centering
-  {\color{n3ink}\bfseries\fontsize{70}{78}\selectfont EVIDENCE-DRIVEN SECURITY OBSERVABILITY\par}
-  \vspace{0.35em}
-  \begin{minipage}{0.86\linewidth}
-    \centering\color{n3cyan}\itshape\Large
-    Can detection, response and automated incident explanation all be evidence-driven
-    --- so every reported figure traces back to a captured artifact?\par
-  \end{minipage}
-  \vspace{0.7em}\par
-  \begin{minipage}[c]{0.14\linewidth}
-    \centering\includegraphics[width=\linewidth]{team-logo.png}
+  \begin{minipage}[c]{0.14\linewidth}\centering
+    \includegraphics[width=0.95\linewidth]{team-logo.png}
   \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.36\linewidth}
-    \centering
-    {\color{n3gold}\Large\bfseries Authors}\\[4pt]
-    {\color{n3ink}\large Phathutshedzo Mamagau \quad Olerato Phafane \quad
-      Siyabonga Ndhlovu \quad Rendani Anele Ramaphosa\par}
+  \begin{minipage}[c]{0.70\linewidth}\centering
+    \color{white}
+    {\fontsize{66}{72}\selectfont\bfseries EVIDENCE-DRIVEN {\color{cyan}SECURITY OBSERVABILITY}\par}
+    \vspace{5mm}
+    {\LARGE in an OpenStack--Kubernetes Student Cyber Range\par}
+    \vspace{9mm}
+    {\large\bfseries Phathutshedzo Mamagau \enspace$\cdot$\enspace Olerato Phafane
+      \enspace$\cdot$\enspace Siyabonga Ndhlovu \enspace$\cdot$\enspace Rendani Anele Ramaphosa\par}
+    \vspace{3mm}
+    {\normalsize\color{cyan!60!white} Team 3NCRYP+3D \enspace$\cdot$\enspace University of Mpumalanga
+      \enspace$\cdot$\enspace CHPC/NICIS Student Cluster Competition 2026\par}
+    \vspace{2.2cm}
   \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.30\linewidth}
-    \centering
-    {\color{n3gold}\Large\bfseries Affiliations}\\[4pt]
-    {\color{n3ink}\large Team 3NCRYP+3D \quad$\cdot$\quad University of Mpumalanga
-      \quad$\cdot$\quad CHPC/NICIS SCC 2026\par}
-  \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.17\linewidth}
-    \centering
-    \includegraphics[height=3.4cm]{nicis.png}\quad
-    \includegraphics[height=3.4cm]{ump.png}
+  \begin{minipage}[c]{0.14\linewidth}\centering
+    \includegraphics[width=0.36\linewidth]{nicis.png}\par\vspace{4mm}
+    \includegraphics[width=0.95\linewidth]{ump.png}
   \end{minipage}%
 }
 
+%% ------------------------------------------------------------------ blocks
+\defineblockstyle{SCCblock}{
+  titlewidthscale=1, bodywidthscale=1, titleleft,
+  titleoffsetx=0pt, titleoffsety=0pt, bodyoffsetx=0pt, bodyoffsety=0pt,
+  bodyverticalshift=0pt, roundedcorners=4, linewidth=0pt,
+  titleinnersep=9mm, bodyinnersep=11mm
+}{
+  \ifBlockHasTitle
+    \fill[blockbodybgcolor, rounded corners=4mm, drop shadow={opacity=0.13, shadow xshift=1mm, shadow yshift=-1.4mm}] (blockbody.south west) rectangle (blocktitle.north east);
+    \begin{scope}
+      \clip[rounded corners=4mm] (blocktitle.south west) rectangle (blocktitle.north east);
+      \shade[left color=navy, right color=blue!85!navy] (blocktitle.south west) rectangle (blocktitle.north east);
+      \fill[white, opacity=.08] ($(blocktitle.east)+(-3cm,0)$) circle (5cm);
+      \fill[white, opacity=.06] ($(blocktitle.east)+(-9cm,-3cm)$) circle (4cm);
+    \end{scope}
+    \fill[blocktitlebgcolor!90!blue] (blocktitle.south west) rectangle ($(blocktitle.south east)+(0,1.2cm)$);
+    \shade[left color=navy, right color=blue!85!navy] (blocktitle.south west) rectangle ($(blocktitle.south east)+(0,1.3cm)$);
+    \shade[left color=cyan, right color=blue] (blocktitle.south west) rectangle ($(blocktitle.south east)+(0,-0.45cm)$);
+    \ifx\blockicon\empty\else
+      \begin{scope}[shift={($(blocktitle.east)+(-2.3cm,0)$)}, draw=white, line width=1.1mm,
+          line cap=round, line join=round, fill=none]
+        \blockicon
+      \end{scope}
+    \fi
+  \fi
+}
+\useblockstyle{SCCblock}
+
+\newcommand{\secnum}[1]{\tikz[baseline=-0.75ex]\node[circle, fill=white, text=blue, inner sep=0,
+  minimum size=1.9cm, font=\large\bfseries, drop shadow={opacity=0.21, shadow xshift=0.5mm, shadow yshift=-0.6mm}]{#1};\enspace}
+\newcommand{\blockicon}{}
+\newcommand{\icon}[1]{\renewcommand{\blockicon}{\csname icon@#1\endcsname}}
+\expandafter\def\csname icon@problem\endcsname{%
+  \draw (0,1.0) -- (1.05,-0.8) -- (-1.05,-0.8) -- cycle; \draw (0,0.45) -- (0,-0.15); \fill[white] (0,-0.45) circle (1.3mm);}
+\expandafter\def\csname icon@network\endcsname{%
+  \draw (-0.8,-0.6) -- (0,0.6) -- (0.8,-0.6) -- cycle;
+  \foreach \p in {(-0.8,-0.6),(0,0.6),(0.8,-0.6)} \filldraw[fill=blue] \p circle (2.8mm);}
+\expandafter\def\csname icon@method\endcsname{%
+  \draw (-0.35,0.9) -- (0.35,0.9) (-0.22,0.9) -- (-0.22,0.2) -- (-0.85,-0.85) -- (0.85,-0.85) -- (0.22,0.2) -- (0.22,0.9);
+  \fill[white, opacity=.6] (-0.62,-0.48) -- (0.62,-0.48) -- (0.78,-0.78) -- (-0.78,-0.78) -- cycle;}
+\expandafter\def\csname icon@evidence\endcsname{%
+  \draw (-0.2,0.2) circle (6.5mm); \draw (0.27,-0.27) -- (0.85,-0.85);
+  \draw (-0.45,0.25) -- (0.05,0.25) (-0.45,0.05) -- (-0.05,0.05);}
+\expandafter\def\csname icon@clock\endcsname{%
+  \draw (0,0) circle (8.5mm); \draw (0,0.55) -- (0,0) -- (0.4,-0.2);}
+\expandafter\def\csname icon@results\endcsname{%
+  \draw (-0.95,0.95) -- (-0.95,-0.85) -- (0.95,-0.85);
+  \fill[white] (-0.65,-0.75) rectangle (-0.3,-0.2); \fill[white] (-0.15,-0.75) rectangle (0.2,0.15);
+  \fill[white] (0.35,-0.75) rectangle (0.7,0.6);}
+\expandafter\def\csname icon@bulb\endcsname{%
+  \draw (0,0.25) circle (6.5mm); \draw (-0.28,-0.38) -- (-0.28,-0.62) -- (0.28,-0.62) -- (0.28,-0.38);
+  \draw (-0.2,-0.85) -- (0.2,-0.85);}
+\expandafter\def\csname icon@flag\endcsname{%
+  \draw (-0.7,-0.95) -- (-0.7,0.95); \fill[white] (-0.7,0.95) -- (0.85,0.6) -- (-0.7,0.15) -- cycle;}
+\newcommand{\hl}[1]{\textbf{\color{navy}#1}}
+\newcommand{\figcap}[1]{\par\vspace{3mm}{\small\color{muted}#1\par}}
+\setlist[itemize]{leftmargin=1.3em, itemsep=4mm, topsep=2mm, label={\color{blue}\large$\blacksquare$}}
+\setlist[enumerate]{leftmargin=1.9em, itemsep=5mm, topsep=2mm,
+  label={\protect\tikz[baseline=-0.6ex]\protect\node[circle,fill=navy,text=white,inner sep=1.6mm,font=\small\bfseries]{\arabic*};}}
+
+%% a big-number tile for the results row
+\newcommand{\tile}[4]{% fill, number colour, number, label
+  \begin{tikzpicture}
+    \node[top color=#1!75!blue, bottom color=#1, rounded corners=3mm, drop shadow={opacity=0.20, shadow xshift=0.6mm, shadow yshift=-0.9mm}, minimum width=5.9cm, minimum height=6.2cm,
+      inner sep=0, align=center, text width=5.5cm] {%
+      {\fontsize{64}{66}\selectfont\bfseries\color{#2}#3}\\[3mm]
+      {\small\color{white}#4}};
+  \end{tikzpicture}}
+
+\tikzposterlatexaffectionproofoff
 \begin{document}
-\maketitle
+\maketitle[width=\paperwidth]
+
+%% ---------------- research question band ----------------
+\block{}{%
+  \centering
+  \begin{tikzpicture}
+    \node[left color=blue!90!navy, right color=cyan!70!blue, rounded corners=8mm, inner xsep=14mm, inner ysep=6mm, text width=0.9\linewidth,
+      align=center, text=white] (rq) {%
+      {\small\bfseries\color{white!80!blue} RESEARCH QUESTION}\\[3mm]
+      {\large Can a small team make detection, response \emph{and} an automated incident
+      explanation all \textbf{driven by retained evidence}, so that every number we report
+      traces back to a captured artifact?}};
+    \node[font=\fontsize{120}{120}\selectfont\bfseries, text=white, opacity=.35, anchor=north west] at ($(rq.north west)+(0.8,0.6)$) {``};
+    \node[font=\fontsize{120}{120}\selectfont\bfseries, text=white, opacity=.35, anchor=south east] at ($(rq.south east)+(-0.8,-1.6)$) {''};
+  \end{tikzpicture}%
+}
 
 \begin{columns}
 
-%% ---------------- COLUMN 1 : Introduction / Architecture / Evidence ------------
-\column{0.33}
-
-\block{Introduction}{
-  \begin{itemize}
-    \item Security telemetry is often added late, hand-configured, and reported with
-      numbers that can't be reproduced.
-    \item Easy to claim a detection that was never truly tested, or a response time
-      measured against the defender's own known traffic.
-    \item \textbf{Goal:} detection, response and incident explanation all
-      \textbf{evidence-driven} --- every figure retraces to a captured artifact.
-  \end{itemize}
-}
-
-\block{Architecture (address-free)}{
-  \begin{tikzfigure}
-    \IfFileExists{../paper/figures/architecture.pdf}
-      {\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{architecture.pdf}}
-      {\IfFileExists{../evidence/week1/diagrams/trust-boundary.png}
-        {\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{trust-boundary.png}}
-        {\framebox[0.9\linewidth]{\rule{0pt}{9cm}\textcolor{n3muted}{renders from architecture.mmd}}}}
-  \end{tikzfigure}
-  \vspace{2mm}
-  {\color{n3muted}\normalsize Five hosts; only \texttt{edge-01} is Internet-facing.
-  Kubernetes~1.36 + Cilium, Argo~CD GitOps, Traefik. All addresses are Terraform
-  variables --- never in the repo or on this poster.}
-}
-
-\block{Evidence \& provenance}{
-  \begin{itemize}
-    \item \textbf{Host:} Wazuh rules (break-glass, brute-force, escalation,
-      correlation). \textbf{Network:} Suricata SIDs 9000010--9000015 (scan, SSH burst,
-      traversal, SQLi, UA). \textbf{Ops:} Prometheus.
-    \item Raw logs stay on hosts; repo keeps only sanitised summaries + a SHA-256 per
-      file + logical names.
-    \item Tables and figures regenerate from the run directories --- no hand-entered
-      numbers.
-  \end{itemize}
-}
-
-%% ---------------- COLUMN 2 : Methodology / results figure + table --------------
+%% ================================================= COLUMN 1
 \column{0.34}
 
-\block{Methodology}{
-  \mstep{01}{Freeze platform state: pinned commit, Argo~CD \emph{Synced/Healthy},
-    clocks within 1\,s.}
-  \mstep{02}{Record a baseline window (10--15\,min) of ambient traffic only.}
-  \mstep{03}{Run a pre-declared, benign attack from a range host against our
-    \textbf{OWN} platform (self-authorised).}
-  \mstep{04}{Export Wazuh (host) + Suricata (network) evidence; merge into one
-    correlated timeline.}
-  \mstep{05}{Compute detect/identify/contain/recover times; validate the manifest;
-    reset and replay.}
-}
-
-\block{Detection \& response (per run)}{
-  \begin{tikzfigure}
-    \IfFileExists{../paper/figures/week5/phases.pdf}
-      {\includegraphics[width=0.98\linewidth]{week5/phases.pdf}}
-      {\framebox[0.9\linewidth]{\rule{0pt}{7cm}run project/tools/w5paper.sh}}
-  \end{tikzfigure}
-  \vspace{3mm}
-  \IfFileExists{../paper/figures/week5/metrics.tex}
-    {\begin{center}\resizebox{\linewidth}{!}{\input{../paper/figures/week5/metrics.tex}}\end{center}}
-    {}
-}
-
-%% ---------------- COLUMN 3 : Results / timeline / Analysis / Conclusion --------
-\column{0.33}
-
-\block{Results}{
+\icon{problem}
+\block{\secnum{01}Problem \& why it matters}{
   \begin{itemize}
-    \item Every deployed detection signature fired; host and network evidence
-      correlate on one timeline; first detection in \textbf{0--7\,s}.
-    \item HTTP scenario: all four application-layer rules fired, with \textbf{zero
-      false negatives}.
-    \item Two telemetry gaps were found and closed; informational false positives
-      separated out.
+    \item Security monitoring is often bolted on late, configured by hand, and reported
+      with numbers nobody can reproduce.
+    \item It is easy to claim a detection that was never really tested.
+    \item \hl{Our goal:} a cluster where detection, response and incident explanation are
+      \emph{evidence-driven}: every figure on this poster retraces to a captured artifact.
   \end{itemize}
 }
 
-\block{Correlated detection timeline}{
-  \begin{tikzfigure}
-    \IfFileExists{../paper/figures/week5/timeline-20261116T112654Z-w5-phase1-httpsids.pdf}
-      {\includegraphics[width=0.98\linewidth]{week5/timeline-20261116T112654Z-w5-phase1-httpsids.pdf}}
-      {\framebox[0.9\linewidth]{\rule{0pt}{6cm}timeline (generated)}}
-  \end{tikzfigure}
+\icon{network}
+\block{\secnum{02}Architecture (address-free)}{
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+      x=1cm, y=1cm, font=\footnotesize,
+      host/.style={draw=navy, line width=0.8mm, fill=white, rounded corners=2mm,
+        align=center, inner sep=3mm, drop shadow={opacity=0.17, shadow xshift=0.6mm, shadow yshift=-0.8mm}},
+      dark/.style={fill=navy, text=white, rounded corners=2mm, align=center, inner sep=3.4mm,
+        drop shadow={opacity=0.21, shadow xshift=0.6mm, shadow yshift=-0.8mm}},
+      zone/.style={rounded corners=4mm, line width=0.9mm},
+      zl/.style={anchor=north west, font=\footnotesize\bfseries, inner sep=2.5mm},
+      ns/.style={draw=blue, line width=0.7mm, fill=tint, rounded corners=3mm},
+      nsl/.style={anchor=north west, font=\scriptsize\bfseries\color{blue}, inner sep=2mm},
+      flow/.style={-{Stealth[length=8mm,width=7mm]}, line width=1.7mm, draw=navy, line cap=round, line join=round},
+      agent/.style={-{Stealth[length=8mm,width=7mm]}, line width=1.5mm, draw=amber, dash pattern=on 5mm off 3.5mm},
+      lab/.style={font=\scriptsize\bfseries, fill=white, draw=navy, line width=0.5mm,
+        rounded corners=1.5mm, inner sep=1.8mm, text=navy},
+      alab/.style={lab, draw=amber, text=amber!70!black}]
+    % ---------- Internet zone
+    \draw[zone, draw=amber, fill=amber!8, dash pattern=on 4mm off 3mm] (0,0) rectangle (25,-4.4);
+    \node[zl, text=amber!70!black] at (0,0) {ZONE: INTERNET (untrusted)};
+    \node[host, text width=9.4cm, path picture={\pic at ($(path picture bounding box.west)+(1.0,0)$) {laptop};}]
+      (ws) at (6.1,-2.7) {\hspace*{1.4cm}\textbf{Team workstation}\\\hspace*{1.4cm}WireGuard client (\texttt{vpn\_cidr})};
+    \node[host, draw=amber, text width=8.6cm, path picture={\pic at ($(path picture bounding box.west)+(1.0,0)$) {gpu};}]
+      (gpu) at (19.3,-2.7) {\hspace*{1.4cm}\textbf{A100/H200 GPU endpoint}\\\hspace*{1.4cm}one approved FQDN};
+    % ---------- OpenStack project
+    \draw[zone, draw=navy, fill=white] (0,-5.4) rectangle (25,-27.8);
+    \node[zl, text=navy] at (10.2,-5.4) {TEAM OPENSTACK PROJECT (Terraform-owned)};
+    % mgmt zone
+    \draw[zone, draw=blue, fill=blue!6] (0.6,-7.0) rectangle (24.4,-10.9);
+    \node[nsl, anchor=north east] at (24.4,-7.0) {mgmt network (\texttt{mgmt\_cidr})};
+    \node[dark, text width=20.5cm, path picture={\pic at ($(path picture bounding box.west)+(1.2,0)$) {shield};}]
+      (edge) at (12.5,-9.1) {\hspace*{1.6cm}\textbf{edge-01} \,$\cdot$\, the \emph{only} floating IP\\
+      \hspace*{1.6cm}WireGuard \,$\cdot$\, Pi-hole DNS \,$\cdot$\, nftables \,$\cdot$\, {\color{cyan}\textbf{Suricata IDS}} \,$\cdot$\, {\color{cyan}\textbf{Wazuh manager}}};
+    % k8s zone
+    \draw[zone, draw=blue, fill=blue!6] (0.6,-11.8) rectangle (24.4,-27.2);
+    \node[nsl] at (0.6,-11.8) {k8s network (\texttt{k8s\_cidr})};
+    \foreach \n/\x/\w/\t/\s in {lb/2.95/4.3/api-lb-01/HAProxy, cp/8.6/5.0/k8s-cp-01/control plane, w1/14.65/5.7/k8s-worker-01/worker node, w2/20.7/5.7/k8s-worker-02/worker node} {
+      \node[host, minimum width=\w cm, minimum height=2.3cm,
+        path picture={\pic at ($(path picture bounding box.west)+(0.85,0)$) {server};}]
+        (\n) at (\x,-15.0) {\hspace*{1.1cm}\textbf{\t}\\\hspace*{1.1cm}\s};
+    }
+    % cluster
+    \draw[zone, draw=navy, fill=white] (1.2,-16.8) rectangle (23.8,-26.6);
+    \node[zl, text=navy, font=\scriptsize\bfseries] at (1.2,-16.8) {KUBERNETES 1.36.4 + CILIUM 1.20.1 \,$\cdot$\, ARGO CD GITOPS};
+    \node[dark, fill=blue, text width=7.6cm] (tr) at (15.6,-18.6) {\textbf{Traefik} ingress (web entrypoint)};
+    \draw[ns] (1.8,-19.9) rectangle (12.2,-22.9); \node[nsl] at (1.8,-19.9) {ns: student-platform (defended)};
+    \node[font=\scriptsize, align=center] at (7,-21.6) {\textbf{Crypty} UI + API\\platform PostgreSQL};
+    \draw[ns] (12.8,-19.9) rectangle (23.2,-22.9); \node[nsl] at (12.8,-19.9) {ns: agent-control-plane};
+    \node[font=\scriptsize, align=center] at (18,-21.6) {\textbf{ACP API} + \textbf{Hermes} worker\\default-deny egress};
+    \draw[ns] (1.8,-23.3) rectangle (12.2,-26.1); \node[nsl] at (1.8,-23.3) {ns: model-serving};
+    \node[font=\scriptsize, align=center] at (7,-24.9) {LiteLLM $\rightarrow$ llama.cpp\\qwen2.5-0.5b (CPU)};
+    \draw[ns] (12.8,-23.3) rectangle (23.2,-26.1); \node[nsl] at (12.8,-23.3) {ns: monitoring};
+    \node[font=\scriptsize, align=center] at (18,-24.9) {\textbf{Prometheus} / Grafana\\read-only to Hermes};
+    % ---------- flows (drawn last so they sit on top)
+    \draw[flow] (ws.south) -- (ws.south |- edge.north)
+      node[lab, pos=0.42] {WireGuard VPN (UDP)};
+    \draw[flow] (cp.north |- edge.south) -- (cp.north)
+      node[lab, pos=0.5, anchor=west, xshift=4mm] {admin path, no NAT};
+    \draw[flow] (lb.east) -- (cp.west) node[lab, midway, above=3mm] {6443};
+    \foreach \h in {w1,w2} \draw[agent] (\h.north) -- (\h.north |- edge.south);
+    \node[alab] at (17.7,-12.9) {Wazuh agents};
+    \draw[flow, draw=blue] (tr.west) -| (7,-19.9);
+    \draw[agent] (23.2,-21.4) -- (25.9,-21.4) |- (gpu.east);
+    \node[alab, rotate=90] at (25.9,-13.0) {model egress: one FQDN only};
+  \end{tikzpicture}}
+  \figcap{\textbf{Fig.~1.} Trust zones of the five-host range. Solid arrows: allowed traffic;
+    dashed: telemetry and model egress. Only \texttt{edge-01} faces the Internet; Kubernetes
+    hosts have no floating IPs. Addresses are Terraform variables only.}
 }
 
-\block{Analysis}{
+\icon{evidence}
+\block{\secnum{04}Evidence \& provenance}{
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[font=\footnotesize, node distance=11mm,
+      st/.style={fill=tint, draw=blue, line width=0.8mm, rounded corners=2mm, align=center,
+        text width=3.8cm, minimum height=3.6cm, inner sep=2mm,
+        drop shadow={opacity=0.17, shadow xshift=0.6mm, shadow yshift=-0.8mm}},
+      ar/.style={-{Stealth[length=7mm,width=7mm]}, line width=1.8mm, draw=navy, shorten <=1mm, shorten >=1mm}]
+    \node[st, fill=amber!15, draw=amber] (a) {\textbf{Marked}\\\textbf{attack}\\benign, declared};
+    \node[st, right=of a] (b) {\textbf{Suricata}\\+ \textbf{Wazuh}\\alerts};
+    \node[st, right=of b] (c) {\textbf{Run}\\\textbf{manifest}\\SHA-256 / file};
+    \node[st, fill=navy, draw=navy, text=white, right=of c] (d) {\textbf{w5paper.sh}\\regenerates};
+    \node[st, fill=blue, draw=blue, text=white, right=of d] (e) {\textbf{Tables \&}\\\textbf{figures}\\on this poster};
+    \foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[ar] (\u) -- (\v);
+  \end{tikzpicture}}
+  \vspace{6mm}
   \begin{itemize}
-    \item Reported times are \emph{lower bounds} against known, benign, pre-marked
-      traffic.
-    \item \textbf{Key lesson:} Suricata stamps alerts at flow-start (2--3\,s early),
-      so evidence windows must pad $\ge$10\,s or edge detections look like misses.
-    \item A credential-bounded LLM analyst (ACP/Hermes) explains the incident from
-      retained evidence only --- no cluster or cloud access --- and is honest about
-      its limits.
+    \item \hl{Host:} Wazuh rules 100100--100112: break-glass and brute-force logins,
+      network-to-host escalation, single-source correlation.
+    \item \hl{Network:} Suricata SIDs 9000010--9000015: scan, SSH burst, traversal, SQLi,
+      scanner User-Agent. \hl{Ops:} Prometheus.
+    \item Raw logs stay on the hosts; Git keeps sanitised summaries plus a SHA-256 per raw
+      file, validated against schema \texttt{scc26-week5-run/1}. \textbf{No hand-typed numbers.}
   \end{itemize}
 }
 
-\block{Conclusion}{
+%% ================================================= COLUMN 2
+\column{0.32}
+
+\icon{method}
+\block{\secnum{03}Method}{
+  \begin{enumerate}
+    \item \hl{Freeze the platform:} pinned commit, Argo CD \emph{Synced/Healthy}, clocks
+      agree within 1\,s.
+    \item \hl{Record a baseline:} 10--15 minutes of normal (ambient) traffic only.
+    \item \hl{Run a marked scenario:} benign, pre-declared attacker actions from a range
+      host against our \emph{own} platform (authorised in \texttt{SELF-RANGE-AUTH.md}).
+    \item \hl{Merge the evidence:} export Wazuh (host) and Suricata (network) alerts into one
+      correlated timeline.
+    \item \hl{Measure \& validate:} compute $T_\text{detect}$, $T_\text{identify}$,
+      $T_\text{contain}$, $T_\text{recover}$; validate the run manifest.
+    \item \hl{Reset \& replay} to a clean state between runs.
+  \end{enumerate}
+  \vspace{4mm}
+  \begin{tikzpicture}
+    \node[fill=tint, rounded corners=3mm, text width=0.93\linewidth, inner sep=6mm, font=\small] {%
+      \textbf{\color{navy}Held constant:} commit, image digests, rule set, host clocks.\\
+      \textbf{\color{navy}Varied:} the scenario (Run 1: scan + SSH; Run 2: HTTP attacks).\\
+      \textbf{\color{navy}Success:} each deployed signature fires, and host + network
+      evidence line up on one timeline.};
+  \end{tikzpicture}
+}
+
+\icon{clock}
+\block{Correlated detection timelines}{
+  \centering
+  \includegraphics[width=\linewidth]{week5/timeline-20261116T100522Z-w5-phase1-dryrun.pdf}
+  \figcap{\textbf{Fig.~2.} Run 1 (\texttt{20261116T100522Z}, dry-run): SYN scan and SSH burst on the
+    network side, correlated with Wazuh login and escalation rules on the host side.}
+  \vspace{8mm}
+  \includegraphics[width=\linewidth]{week5/timeline-20261116T112654Z-w5-phase1-httpsids.pdf}
+  \figcap{\textbf{Fig.~3.} Run 2 (\texttt{20261116T112654Z}, HTTP): four marked web requests; all four
+    application-layer signatures fire, escalate into Wazuh and correlate to one source.}
+}
+
+\icon{bulb}
+\block{\secnum{06}Interpretation \& lessons}{
   \begin{itemize}
-    \item \textbf{Limitations:} five-node POC; rehearsals on friendly infrastructure;
-      containment and recovery not yet exercised.
-    \item An evidence-first detection pipeline and a credential-bounded LLM analyst,
-      validated on our own range; the whole stack rebuilds from declared sources
-      (Terraform, Ansible, GitOps) with pinned digests.
-    \item \textbf{Future:} the graded inter-team engagement; wire in the allocated
-      A100/H200 model backend.
+    \item The pipeline works end-to-end. Times are \hl{lower bounds}: measured against
+      known, benign, pre-marked traffic, not an unannounced attack.
+    \item \hl{Measurement lesson:} Suricata stamps alerts at \emph{flow start}, 2--3\,s
+      before the HTTP request, so a tight window made two real alerts look like misses.
+      Fix: pad evidence windows by $\geq$10\,s.
+    \item \hl{Negative results kept, not hidden:} a Prometheus exporter bug (\texttt{wget}
+      missing in a distroless pod) and un-exercised HTTP rules were both found and fixed.
+  \end{itemize}
+}
+
+%% ================================================= COLUMN 3
+\column{0.34}
+
+\icon{results}
+\block{\secnum{05}Key results}{
+  \centering
+  \tile{navy}{white}{4/4}{HTTP signatures\\fired (Run 2)}\hfill
+  \tile{navy}{cyan}{0}{false negatives\\in Run 2}\hfill
+  \tile{blue}{white}{0--7\,s}{to first\\detection}\hfill
+  \tile{navy}{amber}{2}{telemetry gaps\\found \& closed}
+  \par\vspace{9mm}
+  \includegraphics[width=\linewidth]{week5/phases.pdf}
+  \figcap{\textbf{Fig.~4.} Time to each response phase, per run. Contain and recover were
+    deliberately not exercised, so they are reported as \emph{not reached}, never estimated.}
+  \vspace{7mm}
+  {\small
+  \setlength{\tabcolsep}{3.0mm}\renewcommand{\arraystretch}{1.35}
+  \input{../paper/figures/week5/metrics-poster.tex}\par}
+  \figcap{\textbf{Table~1.} Generated by \texttt{project/tools/w5figures.py} (run by
+    \texttt{w5paper.sh}) from the two committed run manifests --- not hand-entered.}
+  \vspace{5mm}
+  \raggedright
+  \begin{itemize}
+    \item Every deployed signature fired; host and network evidence correlate on one timeline.
+    \item The only false positives were informational and cleanly separable (an \textsc{et info}
+      alert on our own sshd banner, tracked as a real exposure; ambient in-cluster DNS).
+    \item No team rule fired in either baseline window, so the attack signal is unambiguous.
+  \end{itemize}
+}
+
+\icon{flag}
+\block{\secnum{07}Limitations \& conclusion}{
+  \begin{itemize}
+    \item \hl{Limitations:} five-node proof of concept; rehearsals on our own friendly
+      infrastructure; containment and recovery not exercised; small number of runs.
+    \item \hl{Responsible conduct:} the graded inter-team (offensive) phase was not run,
+      because its Rules of Engagement were never issued (issue \#103). We stayed inside our
+      self-authorised scope.
+  \end{itemize}
+  \vspace{4mm}
+  \begin{tikzpicture}
+    \node[fill=navy, rounded corners=3mm, text width=0.93\linewidth, inner sep=7mm, text=white] {%
+      {\small\bfseries\color{cyan} CONCLUSION}\\[2mm]
+      An evidence-first detection pipeline and a credential-bounded LLM analyst work
+      end-to-end on our own range, and every number on this poster can be regenerated from
+      the repository.};
+  \end{tikzpicture}
+  \vspace{4mm}
+  \begin{itemize}
+    \item \hl{Next:} run the same pipeline in an authorised inter-team engagement to fill in
+      $T_\text{contain}$ and $T_\text{recover}$; wire in the A100/H200 model backend; extend
+      the detection set as scenarios demand.
   \end{itemize}
 }
 
 \end{columns}
 
-%% ---------------- FULL-WIDTH KEY SOURCES & ACKNOWLEDGEMENTS --------------------
-\block{Key Sources \& Acknowledgements}{%
-  \begin{minipage}[c]{0.86\linewidth}
-    \normalsize
-    Built on OpenStack, Kubernetes~1.36 + Cilium, Argo~CD, Traefik, Wazuh and
-    Suricata. Full source, configuration and evidence:
-    \texttt{github.com/chpc-tech-eval/purple-team1-scc26}\\[4pt]
-    Baseline \texttt{90381ed9}; platform image \texttt{sha-031bfb5b}. All addresses are
-    logical/Terraform variables only. Thanks to the CHPC/NICIS SCC~2026 programme and
-    our mentor.
-  \end{minipage}%
-  \hfill
-  \begin{minipage}[c]{0.12\linewidth}
-    \centering
-    \IfFileExists{qrcode.sty}
-      {\colorbox{white}{\qrcode[height=2.4in]{https://github.com/chpc-tech-eval/purple-team1-scc26}}}
-      {}
-  \end{minipage}%
+%% ---------------- reproducibility strip ----------------
+\renewcommand{\blockicon}{}
+\block{}{%
+  \begin{tikzpicture}
+    \node[left color=deep, right color=deep!60!blue, rounded corners=6mm, inner sep=6mm, text width=0.94\linewidth, text=white] {%
+      \begin{minipage}[c]{0.86\linewidth}
+        {\large\bfseries\color{cyan} Reproducibility}\\[1mm]
+        {\small Baseline \texttt{90381ed9} (each run pins its own commit) \enspace$\cdot$\enspace
+        platform image \texttt{sha-031bfb5b} \enspace$\cdot$\enspace
+        images by digest: ACP \texttt{@b1289eab}, Hermes \texttt{@73fbc343},
+        llama.cpp \texttt{sha-537c5c0de2f6} \enspace$\cdot$\enspace
+        runs \texttt{20261116T100522Z}, \texttt{20261116T112654Z} \enspace$\cdot$\enspace
+        figures via \texttt{project/tools/w5paper.sh}.
+        Built on OpenStack, Terraform, Ansible, Kubernetes, Cilium, Argo CD, Traefik, Wazuh,
+        Suricata and Prometheus. Thanks to CHPC/NICIS and our mentors.\\[2mm]
+        {\normalsize\bfseries github.com/chpc-tech-eval/purple-team1-scc26}}
+      \end{minipage}\hfill
+      \begin{minipage}[c]{0.12\linewidth}\centering
+        \IfFileExists{qrcode.sty}{%
+          \colorbox{white}{\color{black}\qrcode[height=6.2cm]{https://github.com/chpc-tech-eval/purple-team1-scc26}}}{}
+      \end{minipage}};
+  \end{tikzpicture}%
 }
 
 \end{document}
