@@ -141,11 +141,11 @@
 
 \block{Architecture (address-free)}{
   \begin{tikzfigure}
-    \IfFileExists{../paper/figures/architecture.pdf}
-      {\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{architecture.pdf}}
-      {\IfFileExists{../evidence/week1/diagrams/trust-boundary.png}
-        {\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{trust-boundary.png}}
-        {\framebox[0.9\linewidth]{\rule{0pt}{9cm}\textcolor{n3muted}{renders from architecture.mmd}}}}
+    \IfFileExists{../paper/figures/architecture-poster.pdf}
+      {\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{architecture-poster.pdf}}
+      {\IfFileExists{../paper/figures/architecture.pdf}
+        {\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{architecture.pdf}}
+        {\framebox[0.9\linewidth]{\rule{0pt}{9cm}\textcolor{n3muted}{renders from architecture-poster.mmd}}}}
   \end{tikzfigure}
   \vspace{2mm}
   {\color{n3muted}\normalsize Five hosts; only \texttt{edge-01} is Internet-facing.

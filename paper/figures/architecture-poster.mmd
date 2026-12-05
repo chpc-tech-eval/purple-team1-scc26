@@ -1,0 +1,30 @@
+%% Simplified, distance-readable architecture for the POSTER only (address-free).
+%% The detailed version lives in architecture.mmd and is used by the paper.
+%% Real CIDRs, fixed IPs, the floating IP and SSH sources are NEVER written here
+%% (instructor rule); only logical names and Terraform variable names appear.
+%% Render:  mmdc -i architecture-poster.mmd -o architecture-poster.pdf
+flowchart LR
+    subgraph INET["Internet (untrusted)"]
+        WS["Analyst workstation<br/>WireGuard client"]
+        GPU(["Approved GPU endpoint<br/>A100 / H200"])
+    end
+    subgraph CLOUD["Team OpenStack project (Terraform-owned)"]
+        EDGE["edge-01<br/>WireGuard · Pi-hole DNS<br/>nftables · Suricata IDS<br/>Wazuh manager<br/>the one floating IP"]
+        subgraph K8S["Kubernetes 1.36 + Cilium — Argo CD GitOps (private, no floating IPs)"]
+            CP["control plane + 2 workers<br/>kubectl only via VPN"]
+            PLAT["ns: student-platform<br/>(defended)"]
+            ACP["ns: agent-control-plane<br/>default-deny egress"]
+            OBS["ns: monitoring<br/>Prometheus · Grafana · Wazuh"]
+        end
+    end
+    WS ==>|WireGuard VPN| EDGE
+    EDGE ==> CP
+    CP --- PLAT
+    CP --- ACP
+    CP --- OBS
+    ACP -.->|bounded model calls| GPU
+
+    classDef zone fill:#121B30,stroke:#2DD4BF,color:#E8EDF5;
+    classDef edge fill:#1b2740,stroke:#F5B301,color:#E8EDF5;
+    class INET,CLOUD,K8S zone;
+    class EDGE edge;
