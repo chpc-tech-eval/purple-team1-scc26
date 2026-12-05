@@ -52,13 +52,40 @@
 \useblockstyle{Default}
 \arrayrulecolor{n3cyan}
 
-%% Team lock logo in the title banner (gold/cyan padlock-shield).
-\titlegraphic{\includegraphics[height=8cm]{logo.png}}
+%% Plain title/author/institute kept for metadata; the visible banner is \settitle below.
+\title{Evidence-Driven Security Observability in an OpenStack--Kubernetes Student Cyber Range}
+\author{Phathutshedzo Mamagau, Olerato Phafane, Siyabonga Ndhlovu, Rendani Anele Ramaphosa}
+\institute{Team 3NCRYP+3D, University of Mpumalanga, CHPC/NICIS SCC26}
 
-%% Title wrapped in a parbox so it line-breaks without \\ (tikzposter titles are LR mode).
-\title{\parbox{0.80\paperwidth}{\centering Evidence-Driven Security Observability in an OpenStack--Kubernetes Student Cyber Range}}
-\author{Phathutshedzo Mamagau \quad Olerato Phafane \quad Siyabonga Ndhlovu \quad Rendani Anele Ramaphosa}
-\institute{Team 3NCRYP+3D \quad$\cdot$\quad University of Mpumalanga \quad$\cdot$\quad CHPC/NICIS Student Cluster Competition 2026 (SCC26), South Africa}
+%% Custom banner: 3ncryp+3d wordmark (left) | title + authors + affiliation (centre) |
+%% NICIS and University of Mpumalanga on white badges (right, white-bg logos read on navy).
+\settitle{%
+  \centering
+  \begin{minipage}[c]{0.20\linewidth}
+    \centering\includegraphics[width=\linewidth]{team-logo.png}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.55\linewidth}
+    \centering
+    \color{n3ink}%
+    {\bfseries\Huge Evidence-Driven Security Observability in an
+      OpenStack--Kubernetes Student Cyber Range\par}
+    \vspace{0.6em}
+    {\Large Phathutshedzo Mamagau \quad Olerato Phafane \quad
+      Siyabonga Ndhlovu \quad Rendani Anele Ramaphosa\par}
+    \vspace{0.4em}
+    {\large\color{n3muted} Team 3NCRYP+3D \quad$\cdot$\quad University of Mpumalanga
+      \quad$\cdot$\quad CHPC/NICIS Student Cluster Competition 2026 (SCC26), South Africa\par}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.21\linewidth}
+    \centering
+    \tikz\node[fill=white,rounded corners=12pt,inner sep=10pt]
+      {\includegraphics[width=0.55\linewidth]{nicis.jpg}};\\[0.8em]
+    \tikz\node[fill=white,rounded corners=12pt,inner sep=10pt]
+      {\includegraphics[width=0.92\linewidth]{ump.jpg}};
+  \end{minipage}%
+}
 
 \begin{document}
 \maketitle
