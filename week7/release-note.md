@@ -37,9 +37,11 @@ manifests. Headline entries:
 - Both pin frozen commit `bdb61ccfa71e6a8487bdbc0a2914b289acdabd67`; manifests under `project/runs/<run-id>/`.
 - Paper/poster tables and figures regenerate from these manifests via `project/tools/w5paper.sh` (`w5figures.py`) — no hand-entered numbers.
 
-## Component versions (frozen baseline — see issue #29)
-- Terraform 1.16.5, OpenStack provider 3.4.0, ansible-core 2.21.4, kubeseal 0.40.0.
-- Kubernetes / containerd / Cilium: exact pinned versions pending the instructor-frozen baseline (#29); not asserted here until confirmed from the cluster/config rather than prose.
+## Component versions (instructor-frozen baseline — issue #29, confirmed)
+- Terraform 1.16.5 (`required_version >= 1.9.0`), OpenStack provider 3.4.0, ansible-core 2.21.4 (+ ansible.posix 2.2.2, community.general 13.4.0), kubeseal CLI 0.40.0.
+- **Kubernetes 1.36.4** (`kube_prereqs` / `kube_control_plane` role defaults; `kubeadm-init.yaml.j2`), **containerd 2.3.4** (`containerd` role), **Cilium 1.20.1** (`cilium_bootstrap` role + `gitops/resources/cilium/values.yaml`; cilium-cli v0.20.1).
+- Argo CD v3.5.0, Sealed Secrets controller v0.39.1 (+ kubeseal CLI 0.40.0), Suricata 7.0.17, Wazuh 4.14.9.
+- These match the instructor reference baseline recorded in **#29 (closed)**; the values are pinned in the Ansible roles above, so a rebuild reproduces them exactly.
 
 ## How to rebuild / how to clean up
 - Teardown + rebuild procedure: [`week6/rebuild-runbook.md`](../week6/rebuild-runbook.md) (gate-by-gate; resource cleanup via the same declarative Terraform path, week7 README §6).
@@ -51,7 +53,6 @@ manifests. Headline entries:
 - **#103** — Week-5 Rules of Engagement / peer range / schedule: awaiting instructor; offensive half of Week 5 deferred.
 - **#55** — public domain/TLS: running private `pt1-internal-ca` pending an instructor-approved public domain.
 - **#79** — GHCR org package permission: worked around with a `saxs-14` `write:packages` PAT (repo secret `GHCR_TOKEN`); rotate on expiry.
-- **#29** — exact instructor-frozen K8s/containerd/Cilium versions unconfirmed.
 
 ## Sign-off
 - **CI green** (ansible-lint, gitleaks secret-scan, terraform fmt/validate, yamllint, tooling unit tests, paper+poster compile, platform test + image build): ✅ on the release PR.
