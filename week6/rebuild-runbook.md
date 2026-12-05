@@ -22,10 +22,23 @@ each step.
 |---|------|--------|--------|
 | 0.1 | **Freeze the baseline.** Record the exact accepted `dev` commit and a clean tree (`git rev-parse HEAD`, `git status --porcelain` empty). | week6 README "Freeze the candidate baseline" | `dev @ 90381ed9c86c` (2026-12-04) |
 | 0.2 | **Back up recovery material OFF Git and OFF the cluster** (never commit): Terraform state/backend; OpenStack application credentials (`clouds.yaml`); SSH + WireGuard private keys (`~/.config/scc26-secrets/`); **Sealed Secrets** controller sealing key *or* the private re-seal source; Cinder credential source; Student Platform + ACP data (Postgres dumps); paper/poster figures. | week6 README "Back up recovery material" | ☐ |
-| 0.3 | **Record immutable images + Week-5 run IDs** before teardown (image digests, `evidence/runs/*`). | week6 README | ☐ |
+| 0.3 | **Record immutable images + Week-5 run IDs** before teardown (image digests, `evidence/runs/*`). | week6 README | ✅ [`week6/images-and-runs.md`](images-and-runs.md) |
 | 0.4 | **Choose the Sealed Secrets recovery path** (instructor-approved): **(a) DR restore** — back up/restore the controller sealing key so existing `SealedSecret`s still decrypt; or **(b) fresh re-seal** — accept a new key, fetch the new public cert, re-seal from protected private source. Record which. | week6 README "Sealed Secrets choice"; week2 §12 | ☐ (needs instructor) |
 | 0.5 | **Instructor sign-off** on RC branch (only if asked), backup policy, and the SealedSecrets path. | week6 README | ☐ |
 | 0.6 | **Explicit captain go.** No destroy proceeds until 0.1–0.5 are done and the captain authorizes it in writing. | standing rule | ☐ |
+
+> **Decision — 2026-12-05 (captain).** The destructive teardown/rebuild in §1–§2
+> is **documented but NOT executed in this assessment window.** Reasons: (a) the
+> instructor-dependent gates 0.4–0.5 (Sealed-Secrets recovery path + sign-off)
+> are unresolved and we are not escalating to the instructor; (b) gate 0.2 requires
+> moving private keys and credentials off-cluster, which the team performs directly
+> (not via an automated agent); (c) assessment is GitHub repo activity, and a
+> destroy of the live platform (30+ days of data) is irreversible for no graded
+> gain. **Reproducibility is therefore shipped as documentation** — this runbook +
+> [`week6/images-and-runs.md`](images-and-runs.md) + [`docs/reproducibility-rebuild.md`](../docs/reproducibility-rebuild.md)
+> — and the Week-7 release note records the same. Gates 0.2 / 0.4 / 0.5 / 0.6 stay
+> open by design: if a real teardown is later authorized, satisfy them first and
+> follow §1 onward unchanged.
 
 ---
 
