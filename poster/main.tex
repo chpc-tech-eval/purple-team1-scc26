@@ -485,7 +485,7 @@
 \block{}{%
   \begin{tikzpicture}
     \node[left color=deep, right color=deep!60!blue, rounded corners=6mm, inner sep=6mm, text width=0.94\linewidth, text=white] {%
-      \begin{minipage}[c]{0.86\linewidth}
+      \begin{minipage}[c]{0.72\linewidth}
         {\large\bfseries\color{cyan} Reproducibility}\\[1mm]
         {\small Baseline \texttt{90381ed9} (each run pins its own commit) \enspace$\cdot$\enspace
         platform image \texttt{sha-031bfb5b} \enspace$\cdot$\enspace
@@ -497,9 +497,16 @@
         Suricata and Prometheus. Thanks to CHPC/NICIS and our mentors.\\[2mm]
         {\normalsize\bfseries github.com/chpc-tech-eval/purple-team1-scc26}}
       \end{minipage}\hfill
-      \begin{minipage}[c]{0.12\linewidth}\centering
+      \begin{minipage}[c]{0.26\linewidth}\centering
         \IfFileExists{qrcode.sty}{%
-          \colorbox{white}{\color{black}\qrcode[height=6.2cm]{https://github.com/chpc-tech-eval/purple-team1-scc26}}}{}
+          \begin{minipage}{0.49\linewidth}\centering
+            \colorbox{white}{\color{black}\qrcode[height=4.6cm]{https://github.com/chpc-tech-eval/purple-team1-scc26}}\\[1.6mm]
+            {\scriptsize\bfseries\color{cyan} Repository}
+          \end{minipage}\hfill
+          \begin{minipage}{0.49\linewidth}\centering
+            \colorbox{white}{\color{black}\qrcode[height=4.6cm]{https://github.com/chpc-tech-eval/purple-team1-scc26/blob/main/docs/reproducibility-rebuild.md}}\\[1.6mm]
+            {\scriptsize\bfseries\color{cyan} Reproduce every number}
+          \end{minipage}}{}
       \end{minipage}};
   \end{tikzpicture}%
 }
