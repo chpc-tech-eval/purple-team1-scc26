@@ -9,18 +9,56 @@
 
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{colortbl}
 \usepackage{amsmath}
 %% QR to the public repo on the reproducibility strip; optional (guarded so the
 %% poster still builds if qrcode.sty is absent on the compile host).
 \IfFileExists{qrcode.sty}{\usepackage{qrcode}}{}
-\graphicspath{{../paper/figures/}}
+\graphicspath{{assets/}{../paper/figures/}{../evidence/week1/diagrams/}}
+
+%% ---- 3ncryp+3d team identity ("encrypted": dark navy + gold + cyan) ----
+\definecolor{n3navy}{HTML}{0A0E1A}
+\definecolor{n3panel}{HTML}{121B30}
+\definecolor{n3gold}{HTML}{F5B301}
+\definecolor{n3cyan}{HTML}{2DD4BF}
+\definecolor{n3ink}{HTML}{E8EDF5}
+\definecolor{n3muted}{HTML}{9FB0C7}
+
+\definebackgroundstyle{n3bg}{%
+  \fill[color=n3navy] (bottomleft) rectangle (topright);
+}
+
+\definecolorstyle{n3style}{}{%
+  \colorlet{backgroundcolor}{n3navy}%
+  \colorlet{framecolor}{n3cyan}%
+  \colorlet{titlefgcolor}{n3ink}%
+  \colorlet{titlebgcolor}{n3navy}%
+  \colorlet{blocktitlebgcolor}{n3navy}%
+  \colorlet{blocktitlefgcolor}{n3gold}%
+  \colorlet{blockbodybgcolor}{n3panel}%
+  \colorlet{blockbodyfgcolor}{n3ink}%
+  \colorlet{innerblocktitlebgcolor}{n3cyan}%
+  \colorlet{innerblocktitlefgcolor}{n3navy}%
+  \colorlet{innerblockbodybgcolor}{n3panel}%
+  \colorlet{innerblockbodyfgcolor}{n3ink}%
+  \colorlet{notefgcolor}{n3ink}%
+  \colorlet{notebgcolor}{n3panel}%
+  \colorlet{notefrcolor}{n3gold}%
+}
 
 \usetheme{Default}
-\usecolorstyle{Denmark}
+\usecolorstyle{n3style}
+\usebackgroundstyle{n3bg}
+\useblockstyle{Default}
+\arrayrulecolor{n3cyan}
 
-\title{Evidence-Driven Security Observability in an\\ OpenStack--Kubernetes Student Cyber Range}
+%% Team lock logo in the title banner (gold/cyan padlock-shield).
+\titlegraphic{\includegraphics[height=8cm]{logo.png}}
+
+%% Title wrapped in a parbox so it line-breaks without \\ (tikzposter titles are LR mode).
+\title{\parbox{0.80\paperwidth}{\centering Evidence-Driven Security Observability in an OpenStack--Kubernetes Student Cyber Range}}
 \author{Phathutshedzo Mamagau \quad Olerato Phafane \quad Siyabonga Ndhlovu \quad Rendani Anele Ramaphosa}
-\institute{Team 3NCRYP+3D, University of Mpumalanga --- CHPC/NICIS Student Cluster Competition 2026 (SCC26), South Africa}
+\institute{Team 3NCRYP+3D \quad$\cdot$\quad University of Mpumalanga \quad$\cdot$\quad CHPC/NICIS Student Cluster Competition 2026 (SCC26), South Africa}
 
 \begin{document}
 \maketitle
@@ -51,7 +89,9 @@
   \begin{tikzfigure}
     \IfFileExists{../paper/figures/architecture.pdf}
       {\includegraphics[width=0.95\linewidth]{architecture.pdf}}
-      {\framebox[0.9\linewidth]{\rule{0pt}{9cm}renders from architecture.mmd}}
+      {\IfFileExists{../evidence/week1/diagrams/trust-boundary.png}
+        {\includegraphics[width=0.95\linewidth]{trust-boundary.png}}
+        {\framebox[0.9\linewidth]{\rule{0pt}{9cm}\textcolor{n3muted}{renders from architecture.mmd}}}}
   \end{tikzfigure}
   \begin{itemize}
     \item Five hosts; only \texttt{edge-01} is Internet-facing (WireGuard, Pi-hole DNS,
@@ -156,7 +196,8 @@
 \block{Reproducibility}{
   \begin{center}\small
   \IfFileExists{qrcode.sty}{\qrcode[height=0.9in]{https://github.com/chpc-tech-eval/purple-team1-scc26}\\[3mm]}{}%
-  Baseline \texttt{main@17d6520} \quad$\cdot$\quad
+  Baseline \texttt{90381ed9} \quad$\cdot$\quad
+  platform image \texttt{sha-031bfb5b@sha256:3565c5} \quad$\cdot$\quad
   images by digest: ACP \texttt{@b1289eab}, Hermes \texttt{@73fbc343},
   \texttt{llama.cpp sha-537c5c0de2f6} (\texttt{qwen2.5-0.5b-instruct}) \quad$\cdot$\quad
   runs \texttt{20261116T100522Z}, \texttt{20261116T112654Z} \quad$\cdot$\quad
