@@ -259,12 +259,17 @@
 
 \icon{problem}
 \block{\secnum{01}Problem \& why it matters}{
+  {\hl{Problem:} Security telemetry is often added late and manually configured, leading
+    to irreproducible metrics and untested detection claims.\par}
+  \vspace{5mm}
+  {\hl{Goal:} Make detection, response, and incident explanation 100\% evidence-driven,
+    tracing every metric back to a captured artifact.\par}
+  \vspace{5mm}
   \begin{itemize}
-    \item Security monitoring is often bolted on late, configured by hand, and reported
-      with numbers nobody can reproduce.
-    \item It is easy to claim a detection that was never really tested.
-    \item \hl{Our goal:} a cluster where detection, response and incident explanation are
-      \emph{evidence-driven}: every figure on this poster retraces to a captured artifact.
+    \item It is easy to claim a detection that was never really tested, or to measure a
+      response time against the defender's own, already-understood traffic.
+    \item So every figure and number on this poster retraces to a captured artifact ---
+      nothing here is hand-entered.
   \end{itemize}
 }
 
